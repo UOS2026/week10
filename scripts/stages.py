@@ -104,3 +104,51 @@ STAGES["s3_lowrate"] = dict(base=CUSTOM, variants=[
       for L in (2, 4, 5)],
     V("pcfi_L3_wd5e-4_do0.5_lr0.005_cpu", {**IMP_B, **TR(3, 5e-4, 0.5, 0.005)}, rates=[0.10, 0.50]),
 ])
+# s3 result (CPU): struct lap32 (dead columns) best at both high rates; lap256 hurts 99.5% (75-76).
+#   99.5%: pcfi_lap32_g0.25_L4wd0 79.14 (no struct: best 77.28 fp L4); 90%: fp_lap32_g0.5_L3wd5e-4 80.49
+#   (no struct 79.73). Dead columns: ~6/20/400/1260 at 10/50/90/99.5%.
+#   Low rates want strong regularization: 10% 83.63 (wd .01 do .9 lr .005), 50% 82.70 (wd .01 do .9 lr .02)
+#   -> both at the edge of the grid.
+
+
+def LAP(k, g):
+    return {"struct": "lap", "struct_dim": k, "struct_gamma": g, "struct_cols": "dead"}
+
+
+STAGES["s4_lowrate"] = dict(base=CUSTOM, variants=[
+    *[V(f"pcfi_L3_wd{wd}_do{do}_lr{lr}", {**IMP_B, **TR(3, wd, do, lr)}, rates=[0.10, 0.50])
+      for wd in (0.01, 0.02, 0.03, 0.05) for do in (0.85, 0.9, 0.95) for lr in (0.005, 0.01, 0.02)],
+    *[V(f"pcfi_L{L}_wd{wd}_do0.9_lr0.01", {**IMP_B, **TR(L, wd, 0.9, 0.01)}, rates=[0.10, 0.50])
+      for L in (2, 4) for wd in (0.01, 0.02)],
+    *[V(f"{n}_L3_wd0.01_do0.9_lr0.02", {**imp, **TR(3, 0.01, 0.9, 0.02)}, rates=[0.50])
+      for n, imp in (("fp_rw_k100_l1", IMP_FP), ("fp_sym_k100", IMP_A), ("pcfi_b0_l1", {**IMP_B, "beta": 0.0}),
+                     ("pcfi_a0.95_b1_l1", {**IMP_B, "alpha": 0.95}), ("pcfi_lap16_g0.25", {**IMP_B, **LAP(16, 0.25)}))],
+])
+S4_TRAIN = {"L3wd5e-4do.5": TR(3, 5e-4, 0.5, 0.005), "L4wd0do.5": TR(4, 0.0, 0.5, 0.005),
+            "L3wd5e-3do.7": TR(3, 5e-3, 0.7, 0.005), "L4wd5e-4do.7": TR(4, 5e-4, 0.7, 0.005),
+            "L3wd1e-2do.9": TR(3, 1e-2, 0.9, 0.01)}
+STAGES["s4_struct"] = dict(base=CUSTOM, variants=[
+    V(f"{iname}_lap{k}_g{g}_{tname}", {**imp, **LAP(k, g), **tr}, rates=[0.90, 0.995])
+    for iname, imp in (("pcfi", IMP_B), ("fp", IMP_FP))
+    for k in (16, 24, 32, 48) for g in (0.25, 0.5)
+    for tname, tr in S4_TRAIN.items()
+])
+# s4 result (CPU): plateau. 10% 83.75 (pcfi L3 wd.01 do.85 lr.01), 50% 82.79 (fp_rw_k100_l1 wd.01 do.9
+#   lr.02), 90% 80.49 (fp_lap32_g0.5 L3 wd5e-4 do.5, unchanged), 99.5% 79.75 (fp_lap32_g0.5 L4 wd5e-4 do.7).
+#   lap16/24/48 do not beat 32. Top configs differ by 0.1-0.5 pp. At 99.5% L4 > L3 -> check L5/L6.
+
+STAGES["s5_high"] = dict(base=CUSTOM, variants=[
+    *[V(f"fp_lap{k}_g{g}_L{L}_wd{wd}_do{do}", {**IMP_FP, **LAP(k, g), **TR(L, wd, do, 0.005)}, rates=[0.995])
+      for k in (24, 32) for g in (0.5, 0.75) for L in (4, 5, 6) for do in (0.6, 0.7, 0.8) for wd in (5e-4, 2e-3)],
+    *[V(f"{n}_lap32_g0.5_L3_wd{wd}_do{do}_lr{lr}", {**imp, **LAP(32, 0.5), **TR(3, wd, do, lr)}, rates=[0.90])
+      for n, imp in (("fp", IMP_FP), ("pcfi", IMP_B))
+      for wd in (2e-4, 5e-4, 1e-3, 2e-3) for do in (0.4, 0.5, 0.6) for lr in (0.005, 0.01)],
+    *[V(f"fp_lap32_g0.5_L{L}_wd5e-4_do{do}", {**IMP_FP, **LAP(32, 0.5), **TR(L, 5e-4, do, 0.005)}, rates=[0.90])
+      for L in (4, 5) for do in (0.6, 0.7)],
+])
+
+# CPU re-run of the two fixed baselines (reference for the Validation gains of the CPU stages).
+STAGES["s0_baseline_cpu"] = dict(base=CUSTOM, variants=[
+    V("zero_baseline", {"method": "zero", "num_layers": None}),
+    V("mean_baseline", {"method": "mean", "num_layers": None}),
+])

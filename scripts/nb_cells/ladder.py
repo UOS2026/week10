@@ -7,8 +7,11 @@ display(ladder.round(2))
 
 variants = pd.read_csv(LADDER_DIR / "ladder_all_variants.csv")
 print(f"{len(variants)} validation-only (variant × missing rate) results; best 5 per missing rate:")
-display(variants.sort_values(["Missing rate", "Val mean (%)"], ascending=[True, False])
-        .groupby("Missing rate").head(5).round(2).reset_index(drop=True))
+top5 = (variants.sort_values(["Missing rate", "Val mean (%)"], ascending=[True, False])
+        .groupby("Missing rate").head(5).reset_index(drop=True))
+top5["Missing rate"] = top5["Missing rate"].map(lambda x: f"{x:.1%}")
+display(top5[["Missing rate", "Stage", "Device", "Variant", "Val mean (%)", "Val sd (%)",
+              "Best epoch (mean)", "Gain vs stronger baseline (pp)"]].round(2))
 
 fig, axes = plt.subplots(1, 2, figsize=(15, 4.5))
 steps = np.arange(len(ladder))
