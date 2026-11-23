@@ -1,4 +1,4 @@
-# Week 10 ? Cora Feature Imputation
+# Week 10 - Cora Feature Imputation
 
 Node classification on the largest connected component of Cora with entire feature rows missing. Each method uses the fixed graph, data splits and masks at 10%, 50%, 90% and 99.5% missingness, with seeds 42, 43 and 44. The two baselines use the supplied 3-layer GCN and fixed training settings.
 
@@ -20,7 +20,7 @@ The largest gain was at 99.5% missingness, where observation-mass-normalized Fea
 - [Final artifact bundle](results/v50_final_artifacts.zip)
 - [Per-seed Test results](results/v50_final/final_test_results.csv)
 - [Validation history chart](results/validation_trend_original_v50.png)
-- [v31?v50 experiment notes](results/validation_comparison_v30_v50.md)
+- [v31-v50 experiment notes](results/validation_comparison_v30_v50.md)
 
 ## Validation by version
 
