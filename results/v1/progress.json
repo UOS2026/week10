@@ -1,0 +1,9 @@
+{
+  "version": "v1",
+  "phase": "validation_complete",
+  "finished_fit_calls": 108,
+  "new_fits": 96,
+  "elapsed_seconds": 86.49,
+  "selected_validation_mean": 80.20220696926117,
+  "checkpoints": 36
+}
