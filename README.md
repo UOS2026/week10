@@ -15,7 +15,7 @@ The selected v50 checkpoints achieved **79.805% mean Test accuracy** and **+12.9
 
 The largest gain was at 99.5% missingness, where observation-mass-normalized Feature Propagation used graph paths to recover different word estimates for different nodes. Mean Imputation led at 10% missingness.
 
-- [Executed v50 submission notebook](AILAB_w10_2020440016_%EA%B9%80%EB%8F%99%EC%9C%A4.ipynb)
+- [Executed v50 submission notebook](AILAB_w10_v50_final.ipynb)
 - [Test accuracy figure](results/v50_final/test_accuracy.jpg)
 - [Final artifact bundle](results/v50_final_artifacts.zip)
 - [Per-seed Test results](results/v50_final/final_test_results.csv)
