@@ -1,3 +1,3 @@
-### 5.1 Final results — per-seed table and improvement per missing rate
+### 5.1 최종 결과: seed별 표와 결측률별 개선폭
 
-The cell below only **re-displays** the frozen results of the FINAL TEST cell above (`final_df`, `wide`); nothing is selected or re-trained from them.
+아래 셀은 위 FINAL TEST 셀에서 나온 결과(`final_df`, `wide`)를 다시 보여 주기만 한다. 여기서 무언가를 고르거나 다시 학습하지 않는다.
